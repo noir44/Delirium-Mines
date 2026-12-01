@@ -150,6 +150,16 @@ end
 
 local BATCH = 10
 
+-- Menu icons: vanilla item icons, so nothing to ship. The rock shows what it
+-- gives most of value, the work entries the tool that will be used.
+local KIND_ICON = { quarry = "Base.Limestone", mine = "Base.IronOre" }
+local TOOL_ICON = "Base.PickAxe"
+
+local function itemIcon(fullType)
+	local script = getScriptManager():FindItem(fullType)
+	return script and script:getNormalTexture() or nil
+end
+
 -- The shared "Delirium" entry (see E:\mods\CLAUDE.md): whoever comes first
 -- creates it, the others add to its submenu. The name is not translated.
 local function deliriumMenu(context)
@@ -167,6 +177,7 @@ end
 local function adminMenu(context, square, mine)
 	local delirium = deliriumMenu(context)
 	local parent = delirium:addOption(getText("IGUI_DelMines_Admin"))
+	parent.iconTexture = itemIcon(TOOL_ICON)
 	local sub = ISContextMenu:getNew(delirium)
 	delirium:addSubMenu(parent, sub)
 	local args = { x = square:getX(), y = square:getY(), z = square:getZ() }
@@ -179,9 +190,10 @@ local function adminMenu(context, square, mine)
 		for _, facing in ipairs(DelMines.FACINGS) do
 			local name = getText("IGUI_DelMines_Place", getText("IGUI_DelMines_Kind_" .. kind),
 				getText("IGUI_DelMines_Facing_" .. facing))
-			sub:addOption(name, MODULE, function()
+			local place = sub:addOption(name, MODULE, function()
 				DelMines.send("place", { x = args.x, y = args.y, z = args.z, kind = kind, facing = facing })
 			end)
+			place.iconTexture = itemIcon(KIND_ICON[kind])
 		end
 	end
 end
@@ -199,15 +211,19 @@ local function onFill(playerNum, context, worldobjects, test)
 		local tool = DelMines.findTool(player)
 		local name = getText("IGUI_DelMines_Kind_" .. mine.kind)
 		local parent = context:addOption(name)
+		parent.iconTexture = itemIcon(KIND_ICON[mine.kind])
 		local sub = ISContextMenu:getNew(context)
 		context:addSubMenu(parent, sub)
 		local can = tool ~= nil and (stock == nil or stock > 0)
+		local toolIcon = tool and tool:getTex() or itemIcon(TOOL_ICON)
 		local one = sub:addOption(getText("IGUI_DelMines_Work"), player, work, mine, 1)
 		one.toolTip = tooltip(mine, stock, tool)
 		one.notAvailable = not can
+		one.iconTexture = toolIcon
 		local many = sub:addOption(getText("IGUI_DelMines_WorkMany", tostring(BATCH)), player, work, mine, BATCH)
 		many.toolTip = tooltip(mine, stock, tool)
 		many.notAvailable = not can
+		many.iconTexture = toolIcon
 	end
 
 	if DelMines.isAdmin(player) then adminMenu(context, square, mine) end
