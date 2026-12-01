@@ -4,7 +4,7 @@ Build 42 mod for the Delirium server. No dependencies.
 
 Limestone is rare in the world and its boulders do not come back; this mod gives the server lasting sources of stone and ore.
 
-- An **admin** puts down a mine from the context menu (**Mines (admin)**): a 3x3 rock centred on the clicked tile, one of two kinds and two facings:
+- An **admin** puts down a mine from the context menu (**Delirium → Mines (admin)**): a 3x3 rock centred on the clicked tile, one of two kinds and two facings:
   - **Limestone quarry**: limestone, stone, clay, large stone;
   - **Ore mine**: iron ore, copper ore, stone.
   The work face looks south or east. The rock cannot be picked up or broken with a sledgehammer; the admin removes it or refills its stock from the same menu.

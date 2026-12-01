@@ -1,6 +1,10 @@
 -- Delirium Mines - vanilla's sledgehammer destroys any object that is not
 -- on its short list of exceptions (ISDestroyCursor:canDestroy), a mine's
 -- rock included. Only an admin removes a mine, from its context menu.
+--
+-- Client code, but it lives in server/: client/ is loaded before server/ on
+-- connect, so a require of the vanilla cursor from client/ fails and the
+-- patch is silently lost (see E:\mods\CLAUDE.md).
 
 if isServer() then return end
 

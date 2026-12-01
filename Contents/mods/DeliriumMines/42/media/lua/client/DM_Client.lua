@@ -150,10 +150,25 @@ end
 
 local BATCH = 10
 
-local function adminMenu(context, square, mine)
-	local parent = context:addOption(getText("IGUI_DelMines_Admin"))
+-- The shared "Delirium" entry (see E:\mods\CLAUDE.md): whoever comes first
+-- creates it, the others add to its submenu. The name is not translated.
+local function deliriumMenu(context)
+	local option = context:getOptionFromName("Delirium")
+	if option and option.subOption then
+		local sub = context:getSubMenu(option.subOption)
+		if sub then return sub end
+	end
+	option = context:addOption("Delirium")
 	local sub = ISContextMenu:getNew(context)
-	context:addSubMenu(parent, sub)
+	context:addSubMenu(option, sub)
+	return sub
+end
+
+local function adminMenu(context, square, mine)
+	local delirium = deliriumMenu(context)
+	local parent = delirium:addOption(getText("IGUI_DelMines_Admin"))
+	local sub = ISContextMenu:getNew(delirium)
+	delirium:addSubMenu(parent, sub)
 	local args = { x = square:getX(), y = square:getY(), z = square:getZ() }
 	if mine then
 		sub:addOption(getText("IGUI_DelMines_Refill"), MODULE, function() DelMines.send("refill", args) end)
